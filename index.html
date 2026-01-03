@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Trigonométrico - Edição Completa</title>
+    <!-- Importações -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #7c3aed;
+            --accent: #ec4899;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        body.dark-mode {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            right: 0;
+            top: 5px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            width: 100%;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-btn.active { background: white; color: var(--primary); }
+
+        /* --- Layout --- */
+        main {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px 80px 15px;
+        }
+
+        section { display: none; animation: fadeIn 0.4s ease-out; }
+        section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        h2 { color: var(--primary); margin-bottom: 1.5rem; }
+
+        /* --- Mídia e Interatividade --- */
+        .video-container { border-radius: var(--radius); overflow: hidden; margin: 1.5rem 0; background: #000; box-shadow: var(--shadow); }
+        
+        .infographic-box {
+            cursor: pointer;
+            border: 2px solid var(--primary-light);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .infographic-overlay {
+            position: absolute; bottom: 0; width: 100%; padding: 10px;
+            background: rgba(79, 70, 229, 0.8); color: white; text-align: center; font-weight: bold;
+        }
+
+        .calc-box {
+            background: var(--primary-light);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            margin: 20px 0;
+        }
+        .calc-box input { padding: 10px; border-radius: 8px; border: none; width: 100px; margin: 10px 0; font-weight: bold; }
+
+        /* --- Questionário --- */
+        .question-meta { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold; }
+        .question-text { font-size: 1.2rem; font-weight: 700; margin: 15px 0; }
+        
+        .option-btn {
+            background: rgba(0,0,0,0.03); border: 2px solid transparent; width: 100%;
+            padding: 16px; border-radius: var(--radius); text-align: left; cursor: pointer;
+            margin-bottom: 12px; color: var(--text-main); font-size: 1rem; display: flex; align-items: center;
+        }
+        body.dark-mode .option-btn { background: rgba(255,255,255,0.05); }
+        .option-btn:hover { background: rgba(0,0,0,0.08); }
+        .option-btn.selected { border-color: var(--primary); background: rgba(79, 70, 229, 0.1); }
+        .option-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .option-btn.wrong { background: var(--error); color: white; border-color: var(--error); }
+
+        .btn-action {
+            background: var(--primary); color: white; border: none; padding: 16px 32px;
+            border-radius: 50px; font-weight: 700; cursor: pointer; width: 100%; font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        .btn-action:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        .feedback-area { margin-top: 20px; padding: 20px; border-radius: var(--radius); display: none; border-left: 6px solid; }
+        .feedback-area.visible { display: block; }
+        .feedback-area.correct { background: #ecfdf5; border-color: var(--success); color: #065f46; }
+        .feedback-area.wrong { background: #fef2f2; border-color: var(--error); color: #991b1b; }
+
+        /* --- Match & Order Logic --- */
+        .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .match-item { 
+            padding: 15px; border: 2px dashed #cbd5e1; border-radius: 10px; text-align: center;
+            cursor: pointer; background: var(--card-bg); font-weight: 600; min-height: 60px; display: flex; align-items: center; justify-content: center;
+        }
+        .match-item.selected { border-color: var(--accent); background: rgba(236, 72, 153, 0.05); }
+        .match-item.paired { border-color: var(--success); border-style: solid; opacity: 0.6; cursor: default; }
+
+        .order-item { padding: 15px; background: #f1f5f9; border-radius: 10px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        body.dark-mode .order-item { background: #334155; }
+        .order-badge { background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+
+        /* --- Modal Zoom --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-content { max-width: 100%; max-height: 100%; border-radius: 8px; cursor: zoom-in; transition: transform 0.3s; }
+        .modal-content.zoomed { transform: scale(1.5); cursor: zoom-out; }
+
+        /* --- Progress Bar --- */
+        .progress-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 8px; background: #e2e8f0; z-index: 1001; }
+        .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+
+        .svg-container { background: white; padding: 20px; border-radius: 12px; margin: 15px 0; display: flex; justify-content: center; }
+
+        @media print { .nav-btn, .theme-toggle, .btn-action, .progress-container { display: none; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>📐 Trigonometria Interativa</h1>
+        <button class="theme-toggle" onclick="app.toggleTheme()">🌓</button>
+        <nav>
+            <button class="nav-btn active" data-section="intro">Início</button>
+            <button class="nav-btn" data-section="guide">Guia</button>
+            <button class="nav-btn" data-section="quiz">Questionário</button>
+            <button class="nav-btn" data-section="glossary">Glossário</button>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <!-- Secção Início -->
+    <section id="section-intro" class="active">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 3rem;">👋</div>
+            <h2>Bem-vindo, Explorador!</h2>
+            <p>Estás prestes a dominar as razões trigonométricas. Começa por assistir a este vídeo introdutório.</p>
+            <div class="video-container">
+                <video width="100%" controls>
+                    <source src="./video.mp4" type="video/mp4">
+                    O vídeo não está disponível.
+                </video>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 1rem;">
+                <button class="btn-action" onclick="app.navigateTo('guide')">📖 Abrir Guia de Estudo</button>
+                <button class="btn-action" style="background: var(--accent);" onclick="app.startQuiz()">✍️ Começar Avaliação Agora</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Secção Guia -->
+    <section id="section-guide">
+        <div class="card">
+            <h2>Infografia de Referência</h2>
+            <div class="infographic-box" onclick="app.openModal()">
+                <img src="./infografia.jpg" alt="Infografia" style="width: 100%; display: block;">
+                <div class="infographic-overlay">🔍 Clica para ampliar e ver detalhes</div>
+            </div>
+
+            <h2>Calculadora de Apoio</h2>
+            <div class="calc-box">
+                <p>Verifica as razões para qualquer ângulo:</p>
+                <input type="number" id="calc-angle" value="30" oninput="app.calculateTrig()"> Grau(s)
+                <div id="calc-results" style="margin-top: 10px; font-weight: 700; font-family: monospace; font-size: 1.1rem;">
+                    sen: 0.500 | cos: 0.866 | tan: 0.577
+                </div>
+            </div>
+
+            <h2>Conceitos Chave</h2>
+            <p>Num triângulo retângulo, as relações entre os lados dependem do ângulo agudo α selecionado:</p>
+            <div class="svg-container">
+                <svg width="280" height="200" viewBox="0 0 280 200">
+                    <path d="M40,160 L240,160 L240,40 Z" fill="rgba(79, 70, 229, 0.1)" stroke="#4f46e5" stroke-width="3"/>
+                    <polyline points="240,160 225,160 225,145 240,145" fill="none" stroke="#1e293b" stroke-width="2"/>
+                    <path d="M70,160 A 30 30 0 0 0 65,145" fill="none" stroke="#ec4899" stroke-width="2"/>
+                    <text x="75" y="155" font-weight="bold" fill="#ec4899">α</text>
+                    <text x="130" y="90" font-size="12" font-weight="bold" transform="rotate(-31 130,90)">Hipotenusa</text>
+                    <text x="120" y="180" font-size="12" font-weight="bold">Cateto Adjacente</text>
+                    <text x="250" y="100" font-size="12" font-weight="bold" transform="rotate(90 250,100)">Cateto Oposto</text>
+                </svg>
+            </div>
+            <p><b>Mnemónica SOH-CAH-TOA:</b></p>
+            <ul>
+                <li><b>Seno</b> = Oposto / Hipotenusa</li>
+                <li><b>Cosseno</b> = Adjacente / Hipotenusa</li>
+                <li><b>Tangente</b> = Oposto / Adjacente</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Secção Quiz -->
+    <section id="section-quiz">
+        <div id="quiz-content"></div>
+    </section>
+
+    <!-- Secção Glossário -->
+    <section id="section-glossary">
+        <div class="card">
+            <h2>Glossário Completo (15 Termos)</h2>
+            <input type="text" id="glossary-search" placeholder="Pesquisar termo..." oninput="app.filterGlossary()" 
+                   style="width: 100%; padding: 12px; border-radius: 20px; border: 1px solid #cbd5e1; margin-bottom: 20px;">
+            <div id="glossary-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;"></div>
+        </div>
+    </section>
+
+    <!-- Secção Resultados -->
+    <section id="section-results">
+        <div class="card" style="text-align: center; border: 8px double var(--primary-light);">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🏆</div>
+            <h2>Certificado de Desempenho</h2>
+            <h3 id="res-name-display" style="font-size: 1.8rem; text-decoration: underline; margin: 15px 0;"></h3>
+            <p>Concluiu a avaliação de Trigonometria com o resultado de:</p>
+            <div style="font-size: 4rem; font-weight: 800; color: var(--primary); margin: 15px 0;" id="res-score"></div>
+            <p id="res-feedback-msg" style="font-weight: 600; font-size: 1.1rem;"></p>
+            <div style="margin-top: 30px; font-size: 0.8rem; color: var(--text-muted);">
+                Data: <span id="res-date"></span> | ID: <span id="res-id"></span>
+            </div>
+            <button class="btn-action" style="margin-top: 30px;" onclick="location.reload()">🔄 Recomeçar Jornada</button>
+        </div>
+    </section>
+</main>
+
+<!-- Modal Zoom -->
+<div id="info-modal" class="modal" onclick="app.closeModal(event)">
+    <span style="position: absolute; top: 20px; right: 30px; color: white; font-size: 3rem; cursor: pointer;">&times;</span>
+    <img src="./infografia.jpg" class="modal-content" id="modal-img" onclick="app.toggleZoom(event)">
+</div>
+
+<div class="progress-container"><div class="progress-bar" id="app-progress"></div></div>
+
+<script>
+    const QUESTIONS_DATA = [
+        { type: "mcq", q: "Num triângulo retângulo cujos catetos medem 3 e 4, e a hipotenusa 5, qual o cosseno do ângulo adjacente ao lado 3?", options: ["4/5", "3/4", "3/5", "5/3"], correct: 2, exp: "cos = Adj/Hip. O lado adjacente é 3 e a hipotenusa é 5. Logo, 3/5." },
+        { type: "bool", q: "A hipotenusa é sempre o lado oposto ao ângulo de 90 graus?", options: ["Verdadeiro", "Falso"], correct: 0, exp: "Sim, por definição geométrica num triângulo retângulo." },
+        { type: "mcq", q: "Qual a razão trigonométrica que relaciona o Cateto Oposto com o Cateto Adjacente?", options: ["Seno", "Cosseno", "Tangente", "Cotangente"], correct: 2, exp: "Pela regra TOA: Tangente = Oposto / Adjacente." },
+        { type: "bool", q: "O valor do seno de um ângulo agudo pode ser maior que 1?", options: ["Sim", "Não"], correct: 1, exp: "Não, pois o cateto oposto nunca é maior que a hipotenusa (razão sempre < 1)." },
+        { type: "mcq", q: "Se sen(α) = 0.5, qual é a amplitude aproximada do ângulo α?", options: ["30°", "45°", "60°", "90°"], correct: 0, exp: "sen(30°) é exatamente 0.5." },
+        { type: "mcq", q: "Qual o valor aproximado de cos(45°)?", options: ["0.5", "0.707", "0.866", "1.0"], correct: 1, exp: "cos(45°) = √2/2 ≈ 0.707." },
+        { type: "mcq", q: "Num triângulo retângulo, se um ângulo agudo é 60°, quanto mede o outro ângulo agudo?", options: ["30°", "45°", "60°", "90°"], correct: 0, exp: "Os ângulos agudos são complementares (somam 90°). 90 - 60 = 30." },
+        { type: "multi", q: "Quais destas afirmações sobre o Teorema de Pitágoras são verdadeiras? (Seleciona todas)", options: ["Aplica-se a qualquer triângulo", "Aplica-se apenas a triângulos retângulos", "a² + b² = c²", "sen² + cos² = 1"], correct: [1, 2, 3], exp: "As três últimas são identidades válidas para triângulos retângulos e trigonometria fundamental." },
+        { type: "match", q: "Associa cada razão à sua fórmula correta:", pairs: [{t: "Seno", d: "Op / Hip"}, {t: "Cosseno", d: "Adj / Hip"}, {t: "Tangente", d: "Op / Adj"}], exp: "Mnemónica SOH-CAH-TOA." },
+        { type: "order", q: "Ordena os passos para calcular um lado desconhecido:", items: ["Identificar os dados (ângulo e lado)", "Escolher a razão (Sen, Cos ou Tan)", "Montar a equação", "Resolver a incógnita"], exp: "Este é o método científico de resolução." },
+        { type: "mcq", q: "Se tg(α) = 1, o que podemos concluir sobre os catetos?", options: ["Oposto é maior", "Adjacente é maior", "São iguais", "Não há relação"], correct: 2, exp: "tg = Op/Adj. Se tg = 1, então Op = Adj." },
+        { type: "mcq", q: "No triângulo de lados 8, 15 e 17. Qual o seno do ângulo oposto ao lado 8?", options: ["8/17", "15/17", "8/15", "15/8"], correct: 0, exp: "sen = Op/Hip = 8/17." },
+        { type: "bool", q: "A tangente de 45° é igual a 1?", options: ["Verdadeiro", "Falso"], correct: 0, exp: "Verdadeiro, pois num ângulo de 45° os catetos são iguais." },
+        { type: "mcq", q: "Como se chama o lado que 'toca' o ângulo de referência mas não é a hipotenusa?", options: ["Cateto Oposto", "Cateto Adjacente", "Hipotenusa", "Bissetriz"], correct: 1, exp: "Cateto Adjacente." },
+        { type: "mcq", q: "Se cos(α) = 4/5, qual o valor de sen(α)?", options: ["3/5", "1/5", "2/5", "4/5"], correct: 0, exp: "Pela relação fundamental (sen² + cos² = 1) ou triângulo 3-4-5." }
+    ];
+
+    const GLOSSARY_DATA = [
+        { t: "Ângulo Agudo", d: "Ângulo com amplitude inferior a 90 graus." },
+        { t: "Bissetriz", d: "Semirreta que divide um ângulo em dois ângulos congruentes." },
+        { t: "Cateto Adjacente", d: "Lado que ajuda a formar o ângulo de referência e o ângulo reto." },
+        { t: "Cateto Oposto", d: "Lado que se encontra 'em frente' ao ângulo de referência." },
+        { t: "Cosseno", d: "Razão entre o cateto adjacente e a hipotenusa." },
+        { t: "Hipotenusa", d: "O maior lado do triângulo retângulo, oposto ao ângulo reto." },
+        { t: "Seno", d: "Razão entre o cateto oposto e a hipotenusa." },
+        { t: "Tangente", d: "Razão entre o cateto oposto e o cateto adjacente." },
+        { t: "Teorema de Pitágoras", d: "Num triângulo retângulo, a soma dos quadrados dos catetos é igual ao quadrado da hipotenusa." },
+        { t: "Triângulo Retângulo", d: "Triângulo que possui um ângulo reto (90 graus)." },
+        { t: "Mnemónica", d: "Técnica para facilitar a memorização (ex: SOH-CAH-TOA)." },
+        { t: "Grau", d: "Unidade de medida de ângulos (1/360 da circunferência)." },
+        { t: "Radiano", d: "Unidade de medida de ângulos baseada no arco da circunferência." },
+        { t: "Tabela Trigonométrica", d: "Lista de valores pré-calculados para sen, cos e tan." },
+        { t: "Relação Fundamental", d: "A identidade sen²(α) + cos²(α) = 1." }
+    ];
+
+    const app = {
+        current: 0, score: 0, user: "", answers: [], 
+        matchState: { src: null, tgt: null, count: 0 },
+        orderState: [], quizInit: false,
+
+        init() {
+            this.renderGlossary();
+            this.setupNav();
+            if (localStorage.getItem('dark') === 'true') document.body.classList.add('dark-mode');
+            document.getElementById('res-date').innerText = new Date().toLocaleDateString();
+            document.getElementById('res-id').innerText = Math.random().toString(36).substr(2, 6).toUpperCase();
+        },
+
+        setupNav() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const sec = btn.dataset.section;
+                    if (sec === 'quiz' && !this.quizInit) return this.startQuiz();
+                    this.navigateTo(sec);
+                };
+            });
+        },
+
+        navigateTo(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`section-${id}`).classList.add('active');
+            const btn = document.querySelector(`[data-section="${id}"]`);
+            if (btn) btn.classList.add('active');
+            window.scrollTo(0,0);
+        },
+
+        toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('dark', isDark);
+        },
+
+        calculateTrig() {
+            const deg = document.getElementById('calc-angle').value;
+            const rad = deg * (Math.PI / 180);
+            const s = Math.sin(rad).toFixed(3);
+            const c = Math.cos(rad).toFixed(3);
+            const t = (deg % 180 == 90) ? "inf" : Math.tan(rad).toFixed(3);
+            document.getElementById('calc-results').innerText = `sen: ${s} | cos: ${c} | tan: ${t}`;
+        },
+
+        startQuiz() {
+            this.user = prompt("Insere o teu nome para o certificado:") || "Estudante";
+            this.current = 0; this.score = 0; this.quizInit = true;
+            this.navigateTo('quiz');
+            this.renderQuestion();
+        },
+
+        renderQuestion() {
+            const q = QUESTIONS_DATA[this.current];
+            const prog = (this.current / QUESTIONS_DATA.length) * 100;
+            document.getElementById('app-progress').style.width = prog + "%";
+
+            let html = `<div class="card">
+                <div class="question-meta">Pergunta ${this.current + 1} de ${QUESTIONS_DATA.length}</div>
+                <div class="question-text">${q.q}</div>`;
+
+            if (q.type === 'mcq' || q.type === 'bool') {
+                html += `<div id="opt-grid">` + q.options.map((o, i) => `
+                    <button class="option-btn" onclick="app.checkAns(${i})">
+                        <span style="font-weight:bold; margin-right:10px;">${String.fromCharCode(65+i)}</span> ${o}
+                    </button>`).join('') + `</div>`;
+            } else if (q.type === 'multi') {
+                html += q.options.map((o, i) => `
+                    <button class="option-btn multi-opt" onclick="this.classList.toggle('selected')">${o}</button>`).join('') + 
+                    `<button class="btn-action" style="margin-top:15px;" onclick="app.checkMulti()">Confirmar Seleção</button>`;
+            } else if (q.type === 'match') {
+                const terms = q.pairs.map(p => p.t).sort(() => Math.random() - 0.5);
+                const defs = q.pairs.map(p => p.d).sort(() => Math.random() - 0.5);
+                html += `<div class="match-grid">
+                    <div style="display:flex; flex-direction:column; gap:10px;">${terms.map(t => `<div class="match-item src" onclick="app.handleMatch(this, 'src')">${t}</div>`).join('')}</div>
+                    <div style="display:flex; flex-direction:column; gap:10px;">${defs.map(d => `<div class="match-item tgt" onclick="app.handleMatch(this, 'tgt')">${d}</div>`).join('')}</div>
+                </div>`;
+            } else if (q.type === 'order') {
+                const shuffled = [...q.items].sort(() => Math.random() - 0.5);
+                html += `<div id="order-box">` + shuffled.map(item => `
+                    <div class="order-item" onclick="app.handleOrder(this, '${item}')">${item}</div>`).join('') + `</div>`;
+            }
+
+            html += `<div id="quiz-fb" class="feedback-area"></div>
+                     <button id="btn-next" class="btn-action" style="display:none; margin-top:20px;" onclick="app.next()">Próxima Pergunta ➔</button></div>`;
+            document.getElementById('quiz-content').innerHTML = html;
+        },
+
+        checkAns(idx) {
+            const q = QUESTIONS_DATA[this.current];
+            const isCorrect = idx === q.correct;
+            if (isCorrect) this.score++;
+            this.showFB(isCorrect, q.exp);
+            const btns = document.querySelectorAll('.option-btn');
+            btns[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+            if(!isCorrect) btns[q.correct].classList.add('correct');
+        },
+
+        checkMulti() {
+            const q = QUESTIONS_DATA[this.current];
+            const sel = [];
+            document.querySelectorAll('.multi-opt').forEach((b, i) => { if(b.classList.contains('selected')) sel.push(i); });
+            const isCorrect = JSON.stringify(sel.sort()) === JSON.stringify(q.correct.sort());
+            if (isCorrect) this.score++;
+            this.showFB(isCorrect, q.exp);
+        },
+
+        handleMatch(el, type) {
+            if (el.classList.contains('paired')) return;
+            document.querySelectorAll(`.${type}`).forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            this.matchState[type] = el;
+
+            if (this.matchState.src && this.matchState.tgt) {
+                const q = QUESTIONS_DATA[this.current];
+                const pair = q.pairs.find(p => p.t === this.matchState.src.innerText);
+                if (pair.d === this.matchState.tgt.innerText) {
+                    this.matchState.src.classList.add('paired');
+                    this.matchState.tgt.classList.add('paired');
+                    this.matchState.count++;
+                    if (this.matchState.count === q.pairs.length) {
+                        this.score++; this.showFB(true, q.exp);
+                    }
+                } else {
+                    const s = this.matchState.src; const t = this.matchState.tgt;
+                    s.style.borderColor = 'red'; t.style.borderColor = 'red';
+                    setTimeout(() => { s.style.borderColor = ''; t.style.borderColor = ''; }, 400);
+                }
+                this.matchState.src = null; this.matchState.tgt = null;
+            }
+        },
+
+        handleOrder(el, val) {
+            if(el.classList.contains('selected')) return;
+            const q = QUESTIONS_DATA[this.current];
+            el.classList.add('selected');
+            el.innerHTML = `<span class="order-badge">${this.orderState.length + 1}</span> ` + val;
+            this.orderState.push(val);
+            if (this.orderState.length === q.items.length) {
+                const isCorrect = JSON.stringify(this.orderState) === JSON.stringify(q.items);
+                if (isCorrect) this.score++;
+                this.showFB(isCorrect, q.exp);
+            }
+        },
+
+        showFB(correct, text) {
+            const fb = document.getElementById('quiz-fb');
+            fb.innerHTML = `<b>${correct ? 'Correto! 🎉' : 'Quase lá... 💡'}</b><br>${text}`;
+            fb.className = `feedback-area visible ${correct ? 'correct' : 'wrong'}`;
+            document.getElementById('btn-next').style.display = 'block';
+            document.querySelectorAll('.option-btn, .match-item, .order-item').forEach(b => b.style.pointerEvents = 'none');
+        },
+
+        next() {
+            this.current++;
+            this.matchState = { src: null, tgt: null, count: 0 };
+            this.orderState = [];
+            if (this.current < QUESTIONS_DATA.length) this.renderQuestion();
+            else this.finish();
+        },
+
+        finish() {
+            this.navigateTo('results');
+            document.getElementById('app-progress').style.width = "100%";
+            document.getElementById('res-name-display').innerText = this.user;
+            document.getElementById('res-score').innerText = `${this.score} / ${QUESTIONS_DATA.length}`;
+            let msg = this.score > 12 ? "Mestre da Trigonometria!" : (this.score > 8 ? "Bom trabalho, continua assim!" : "Recomendamos rever o guia de estudo.");
+            document.getElementById('res-feedback-msg').innerText = msg;
+            if (this.score === QUESTIONS_DATA.length) confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
+        },
+
+        renderGlossary() {
+            const container = document.getElementById('glossary-container');
+            container.innerHTML = GLOSSARY_DATA.map(g => `
+                <div class="card glossary-card" style="padding:15px; margin:0;" data-term="${g.t.toLowerCase()}">
+                    <h4 style="color:var(--primary); margin-bottom:5px;">${g.t}</h4>
+                    <p style="font-size:0.9rem;">${g.d}</p>
+                </div>
+            `).join('');
+        },
+
+        filterGlossary() {
+            const query = document.getElementById('glossary-search').value.toLowerCase();
+            document.querySelectorAll('.glossary-card').forEach(c => {
+                c.style.display = c.dataset.term.includes(query) ? 'block' : 'none';
+            });
+        },
+
+        openModal() { document.getElementById('info-modal').classList.add('active'); document.body.style.overflow='hidden'; },
+        closeModal(e) { if(e.target.classList.contains('modal') || e.target.innerText === '×') { document.getElementById('info-modal').classList.remove('active'); document.body.style.overflow='auto'; } },
+        toggleZoom(e) { e.target.classList.toggle('zoomed'); }
+    };
+
+    window.onload = () => app.init();
+</script>
+
+</body>
+</html>
